@@ -37,7 +37,7 @@
     color:var(--paper);
     font-family:var(--sans);
     min-height:100vh;
-    padding-bottom:90px;
+    padding-bottom:24px;
     -webkit-tap-highlight-color:transparent;
   }
   .app{
@@ -152,12 +152,15 @@
 
   /* ---- Corpo: lista de lançamentos ---- */
   .secao-titulo{
+    padding:20px 18px 8px;
+  }
+  .secao-titulo-topo{
     display:flex;
     align-items:center;
     justify-content:space-between;
-    padding:20px 18px 8px;
+    margin-bottom:12px;
   }
-  .secao-titulo h2{
+  .secao-titulo-topo h2{
     font-family:var(--serif);
     font-size:16px;
     margin:0;
@@ -165,11 +168,24 @@
     letter-spacing:0.3px;
     color:var(--paper);
   }
-  .secao-titulo span{
+  .secao-titulo-topo span{
     font-size:11px;
     color:var(--paper-dim);
     font-family:var(--mono);
   }
+  .btn-add-lancamento{
+    width:100%;
+    background:var(--brass);
+    color:var(--ink);
+    border:none;
+    border-radius:10px;
+    padding:13px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:var(--sans);
+  }
+  .btn-add-lancamento:active{background:var(--brass-dim);}
 
   /* Tabela horizontal com scroll */
   .tabela-wrap{
@@ -256,25 +272,7 @@
     letter-spacing:0.3px;
   }
 
-  /* ---- Botão flutuante ---- */
-  .fab{
-    position:fixed;
-    right:20px;
-    bottom:24px;
-    width:58px;height:58px;
-    border-radius:50%;
-    background:var(--brass);
-    color:var(--ink);
-    border:none;
-    font-size:28px;
-    font-weight:400;
-    box-shadow:0 8px 20px rgba(0,0,0,0.4);
-    cursor:pointer;
-    z-index:30;
-    display:flex;align-items:center;justify-content:center;
-    line-height:0;
-  }
-  .fab:active{background:var(--brass-dim);}
+  /* ---- Botão de adicionar (agora dentro da secção, não flutuante) ---- */
 
   /* ---- Folha de lançamento (formulário vertical) ---- */
   .overlay{
@@ -402,14 +400,184 @@
 
   ::-webkit-scrollbar{height:6px;width:6px;}
   ::-webkit-scrollbar-thumb{background:var(--ink-lighter);border-radius:3px;}
+
+  /* ---- Linha do título + botão configurações ---- */
+  .linha-titulo{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .btn-config{
+    background:var(--ink-lighter);
+    border:1px solid #33505f;
+    color:var(--brass);
+    width:36px;height:36px;
+    border-radius:50%;
+    font-size:16px;
+    cursor:pointer;
+    flex:0 0 auto;
+  }
+  .btn-config:active{background:var(--ink-light);}
+
+  /* ---- Ecrã de código de instalação (gatekeeper) ---- */
+  #gatekeeper{
+    position:fixed;inset:0;
+    background:var(--ink);
+    z-index:999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .cartao-codigo{
+    max-width:340px;
+    width:100%;
+    background:var(--ink-light);
+    border:1px solid var(--ink-lighter);
+    border-radius:16px;
+    padding:28px 24px;
+    text-align:center;
+  }
+  .cartao-codigo .selo-grande{
+    width:52px;height:52px;border-radius:50%;
+    background:var(--brass);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:22px;font-weight:bold;
+    margin:0 auto 16px;
+  }
+  .cartao-codigo h2{
+    font-family:var(--serif);font-weight:normal;
+    font-size:19px;margin:0 0 8px;color:var(--paper);
+  }
+  .cartao-codigo p{
+    font-size:12.5px;color:var(--paper-dim);
+    margin:0 0 20px;line-height:1.5;
+  }
+  .cartao-codigo input{
+    width:100%;
+    background:var(--ink);
+    border:1px solid #33505f;
+    border-radius:9px;
+    color:var(--paper);
+    font-size:16px;
+    letter-spacing:2px;
+    text-align:center;
+    padding:12px;
+    outline:none;
+    font-family:var(--mono);
+    margin-bottom:10px;
+  }
+  .cartao-codigo input:focus{border-color:var(--brass);}
+  .cartao-codigo button{
+    width:100%;
+    background:var(--brass);
+    color:var(--ink);
+    border:none;
+    padding:12px;
+    border-radius:9px;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .erro-codigo{
+    color:var(--red);
+    font-size:12px;
+    margin:10px 0 0;
+    min-height:14px;
+  }
+
+  /* ---- Paletas de tema ---- */
+  .grade-temas{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .opcao-tema{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--ink);
+    border:1px solid #33505f;
+    border-radius:10px;
+    padding:10px 12px;
+    cursor:pointer;
+    text-align:left;
+  }
+  .opcao-tema.selecionada{border-color:var(--brass);}
+  .amostra-tema{
+    width:36px;height:36px;
+    border-radius:8px;
+    flex:0 0 auto;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:1fr 1fr;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.15);
+  }
+  .amostra-tema span{display:block;}
+  .info-tema{flex:1;}
+  .info-tema .nome{font-size:13px;font-weight:600;color:var(--paper);}
+  .info-tema .desc{font-size:11px;color:var(--paper-dim);}
+  .marca-check{color:var(--brass);font-size:16px;flex:0 0 auto;visibility:hidden;}
+  .opcao-tema.selecionada .marca-check{visibility:visible;}
+
+  /* ---- Créditos ---- */
+  .cartao-creditos{
+    background:var(--ink);
+    border:1px solid #33505f;
+    border-radius:12px;
+    padding:16px;
+    margin-top:6px;
+  }
+  .cartao-creditos .nome-autor{
+    font-family:var(--serif);
+    font-size:16px;
+    color:var(--paper);
+    margin:0 0 2px;
+  }
+  .cartao-creditos .linha-autor{
+    font-size:12.5px;
+    color:var(--paper-dim);
+    margin:0 0 2px;
+  }
+  .cartao-creditos .contactos{
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .cartao-creditos .contactos a{
+    color:var(--brass);
+    font-size:12.5px;
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .cartao-creditos .contactos a:active{opacity:0.7;}
 </style>
 </head>
 <body>
 
+<div id="gatekeeper">
+  <div class="cartao-codigo">
+    <div class="selo-grande">Kz</div>
+    <h2>Caderno protegido</h2>
+    <p>Este caderno só pode ser aberto num novo telemóvel com o código de instalação. Peça o código ao dono do caderno.</p>
+    <input type="password" id="inputCodigo" placeholder="Código de instalação" autocomplete="off">
+    <button id="btnDesbloquear">Entrar</button>
+    <p class="erro-codigo" id="erroCodigo"></p>
+  </div>
+</div>
+
 <div class="app">
   <header class="capa">
-    <h1 class="titulo-livro"><span class="selo">Kz</span> Livro de Orçamento</h1>
-    <p class="subtitulo">Registe o salário e os lançamentos de cada mês</p>
+    <div class="linha-titulo">
+      <h1 class="titulo-livro"><span class="selo">Kz</span> Livro de Orçamento</h1>
+      <button class="btn-config" id="btnConfig" aria-label="Configurações">⚙</button>
+    </div>
+    <p class="subtitulo" id="subtitulo">Registe o salário e os lançamentos de cada mês</p>
 
     <div class="linha-capa">
       <div class="campo-capa">
@@ -431,8 +599,11 @@
   </div>
 
   <div class="secao-titulo">
-    <h2>Lançamentos do mês</h2>
-    <span id="contagem">0 categorias</span>
+    <div class="secao-titulo-topo">
+      <h2>Lançamentos do mês</h2>
+      <span id="contagem">0 categorias</span>
+    </div>
+    <button class="btn-add-lancamento" id="btnAdd">+ Adicionar lançamento</button>
   </div>
 
   <div class="tabela-wrap">
@@ -455,13 +626,11 @@
     </div>
     <div class="vazio-estado" id="estadoVazio">
       <span class="serif">Ainda sem lançamentos</span>
-      Toque no botão + para adicionar a primeira categoria deste mês.
+      Toque em "Adicionar lançamento" para começar a registar a primeira categoria deste mês.
     </div>
   </div>
   <p class="dica-scroll" id="dicaScroll">◄ deslize a tabela para o lado ►</p>
 </div>
-
-<button class="fab" id="btnAdd" aria-label="Adicionar lançamento">+</button>
 
 <div class="overlay" id="overlay"></div>
 <div class="folha" id="folha">
@@ -531,11 +700,48 @@
   </div>
 </div>
 
+<div class="overlay" id="overlayConfig"></div>
+<div class="folha" id="folhaConfig">
+  <div class="folha-alca"></div>
+  <h3>Configurações</h3>
+
+  <div class="campo">
+    <label for="fNomeDono">Nome de quem usa este caderno</label>
+    <input type="text" id="fNomeDono" placeholder="Escreva o seu nome">
+  </div>
+
+  <div class="campo">
+    <label>Tema do caderno</label>
+    <div class="grade-temas" id="gradeTemas"></div>
+  </div>
+
+  <div class="campo">
+    <label>Sobre o app</label>
+    <div class="cartao-creditos">
+      <p class="nome-autor">Tomás Jamba Wehunga</p>
+      <p class="linha-autor">Estudante universitário em Sociologia</p>
+      <p class="linha-autor">Trabalha como professor</p>
+      <div class="contactos">
+        <a href="mailto:twehunga32@gmail.com">✉ twehunga32@gmail.com</a>
+        <a href="https://wa.me/244940831745" target="_blank" rel="noopener">💬 WhatsApp: 940 831 745</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="acoes-folha">
+    <button class="btn btn-primario" id="btnFecharConfig">Concluído</button>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
 
   var CHAVE = "orcamento_dados_v1";
+  var CHAVE_CODIGO = "orcamento_autorizado_v1";
+  var CHAVE_DONO = "orcamento_dono_v1";
+  var CHAVE_TEMA = "orcamento_tema_v1";
+  var CODIGO_INSTALACAO = "wehungatj1219";
   var dados = {};
   var mesAtual = "";
   var idEmEdicao = null;
@@ -841,6 +1047,178 @@
       navigator.serviceWorker.register('sw.js').catch(function(){});
     });
   }
+
+  /* ---- Código de instalação (gatekeeper) ---- */
+  var gatekeeper = document.getElementById('gatekeeper');
+  var inputCodigo = document.getElementById('inputCodigo');
+  var erroCodigo = document.getElementById('erroCodigo');
+
+  function verificarAcesso(){
+    if(localStorage.getItem(CHAVE_CODIGO) === '1'){
+      gatekeeper.style.display = 'none';
+    } else {
+      gatekeeper.style.display = 'flex';
+      setTimeout(function(){ inputCodigo.focus(); }, 300);
+    }
+  }
+  function tentarDesbloquear(){
+    var valor = inputCodigo.value.trim();
+    if(valor === CODIGO_INSTALACAO){
+      localStorage.setItem(CHAVE_CODIGO, '1');
+      gatekeeper.style.display = 'none';
+      erroCodigo.textContent = '';
+    } else {
+      erroCodigo.textContent = 'Código incorreto. Peça o código a quem lhe deu o caderno.';
+      inputCodigo.value = '';
+      inputCodigo.focus();
+    }
+  }
+  document.getElementById('btnDesbloquear').addEventListener('click', tentarDesbloquear);
+  inputCodigo.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') tentarDesbloquear();
+  });
+  verificarAcesso();
+
+  /* ---- Nome de quem usa o caderno ---- */
+  var subtituloEl = document.getElementById('subtitulo');
+  function aplicarNomeDono(){
+    var nome = localStorage.getItem(CHAVE_DONO) || "";
+    document.getElementById('fNomeDono').value = nome;
+    subtituloEl.textContent = nome
+      ? "Caderno de " + nome
+      : "Registe o salário e os lançamentos de cada mês";
+  }
+  document.getElementById('fNomeDono').addEventListener('input', function(e){
+    var nome = e.target.value.trim();
+    if(nome){ localStorage.setItem(CHAVE_DONO, nome); }
+    else{ localStorage.removeItem(CHAVE_DONO); }
+    subtituloEl.textContent = nome
+      ? "Caderno de " + nome
+      : "Registe o salário e os lançamentos de cada mês";
+  });
+  aplicarNomeDono();
+
+  /* ---- Temas / paletas de cores ---- */
+  var TEMAS = [
+    {
+      id: "ledger",
+      nome: "Ledger Clássico",
+      desc: "Azul-marinho e dourado",
+      cores: {
+        "--ink":"#12212B", "--ink-light":"#1B2E3A", "--ink-lighter":"#24404F",
+        "--paper":"#EDEDE3", "--paper-dim":"#B9BFC0",
+        "--brass":"#D4A94C", "--brass-dim":"#a9863b",
+        "--green":"#4C9A6E", "--amber":"#D98F3F", "--red":"#C2564A"
+      },
+      swatch: ["#12212B","#D4A94C","#1B2E3A","#EDEDE3"]
+    },
+    {
+      id: "kwanza",
+      nome: "Verde Kwanza",
+      desc: "Verde profundo e ouro",
+      cores: {
+        "--ink":"#0F2B22", "--ink-light":"#163A2E", "--ink-lighter":"#1F4E3D",
+        "--paper":"#EFEFE6", "--paper-dim":"#AFC2B7",
+        "--brass":"#D4B24C", "--brass-dim":"#a88f3a",
+        "--green":"#5DBE84", "--amber":"#E0A94A", "--red":"#D2665A"
+      },
+      swatch: ["#0F2B22","#D4B24C","#163A2E","#EFEFE6"]
+    },
+    {
+      id: "vinho",
+      nome: "Vinho & Ouro",
+      desc: "Bordô e dourado",
+      cores: {
+        "--ink":"#2A1420", "--ink-light":"#3A1D2C", "--ink-lighter":"#4E2A3C",
+        "--paper":"#F0E7E9", "--paper-dim":"#C8AEB7",
+        "--brass":"#D8B25A", "--brass-dim":"#ad8f45",
+        "--green":"#6FAE7C", "--amber":"#DA9A4C", "--red":"#E06B63"
+      },
+      swatch: ["#2A1420","#D8B25A","#3A1D2C","#F0E7E9"]
+    },
+    {
+      id: "atlantico",
+      nome: "Azul Atlântico",
+      desc: "Azul-real e gelo",
+      cores: {
+        "--ink":"#0E1E33", "--ink-light":"#152A45", "--ink-lighter":"#1E3A5C",
+        "--paper":"#E7EDF2", "--paper-dim":"#9FB2C4",
+        "--brass":"#7FB8D4", "--brass-dim":"#5f93ab",
+        "--green":"#59B08A", "--amber":"#E0A94A", "--red":"#D06A63"
+      },
+      swatch: ["#0E1E33","#7FB8D4","#152A45","#E7EDF2"]
+    },
+    {
+      id: "claro",
+      nome: "Claro & Papel",
+      desc: "Fundo claro, para o dia",
+      cores: {
+        "--ink":"#F4F1EA", "--ink-light":"#EAE4D6", "--ink-lighter":"#DDD5C2",
+        "--paper":"#2B2620", "--paper-dim":"#6B6459",
+        "--brass":"#B8792E", "--brass-dim":"#96611f",
+        "--green":"#3F7D57", "--amber":"#B8792E", "--red":"#A83F35"
+      },
+      swatch: ["#F4F1EA","#B8792E","#EAE4D6","#2B2620"]
+    },
+    {
+      id: "meianoite",
+      nome: "Meia-noite Neon",
+      desc: "Preto profundo e lima",
+      cores: {
+        "--ink":"#0B0E0C", "--ink-light":"#141816", "--ink-lighter":"#1E2622",
+        "--paper":"#E8FBEF", "--paper-dim":"#7C8F86",
+        "--brass":"#9CFF6B", "--brass-dim":"#7bd44e",
+        "--green":"#59D98A", "--amber":"#E0C24A", "--red":"#FF6B5E"
+      },
+      swatch: ["#0B0E0C","#9CFF6B","#141816","#E8FBEF"]
+    }
+  ];
+
+  function aplicarTema(id){
+    var tema = TEMAS.find(function(t){return t.id===id;}) || TEMAS[0];
+    var raiz = document.documentElement.style;
+    Object.keys(tema.cores).forEach(function(chave){
+      raiz.setProperty(chave, tema.cores[chave]);
+    });
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', tema.cores["--ink"]);
+    localStorage.setItem(CHAVE_TEMA, id);
+    renderGradeTemas(id);
+  }
+
+  function renderGradeTemas(idAtivo){
+    var grade = document.getElementById('gradeTemas');
+    grade.innerHTML = TEMAS.map(function(t){
+      var cor = t.swatch;
+      return '<button type="button" class="opcao-tema'+(t.id===idAtivo?' selecionada':'')+'" data-tema="'+t.id+'">'+
+        '<span class="amostra-tema">'+
+          '<span style="background:'+cor[0]+'"></span><span style="background:'+cor[1]+'"></span>'+
+          '<span style="background:'+cor[2]+'"></span><span style="background:'+cor[3]+'"></span>'+
+        '</span>'+
+        '<span class="info-tema"><span class="nome">'+t.nome+'</span><span class="desc">'+t.desc+'</span></span>'+
+        '<span class="marca-check">✓</span>'+
+      '</button>';
+    }).join("");
+    Array.prototype.forEach.call(grade.querySelectorAll('[data-tema]'), function(btn){
+      btn.addEventListener('click', function(){ aplicarTema(btn.getAttribute('data-tema')); });
+    });
+  }
+
+  aplicarTema(localStorage.getItem(CHAVE_TEMA) || "ledger");
+
+  /* ---- Folha de Configurações ---- */
+  var overlayConfig = document.getElementById('overlayConfig');
+  var folhaConfig = document.getElementById('folhaConfig');
+  function abrirConfig(){
+    overlayConfig.classList.add('aberto');
+    folhaConfig.classList.add('aberta');
+  }
+  function fecharConfig(){
+    overlayConfig.classList.remove('aberto');
+    folhaConfig.classList.remove('aberta');
+  }
+  document.getElementById('btnConfig').addEventListener('click', abrirConfig);
+  document.getElementById('btnFecharConfig').addEventListener('click', fecharConfig);
+  overlayConfig.addEventListener('click', fecharConfig);
 })();
 </script>
 </body>
