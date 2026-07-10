@@ -28,10 +28,14 @@ Se ainda não tem, crie gratuitamente em https://github.com/join
 ## Passo 3 — Enviar os ficheiros
 Na página do repositório recém-criado:
 1. Clique em **"uploading an existing file"** (ou "Add file" → "Upload files").
-2. Arraste **todo o conteúdo** da pasta `orcamento-app` (o `index.html`, `manifest.json`,
-   `sw.js` e a pasta `icons` com os dois ícones) — **direto para a raiz do repositório**,
-   sem deixar tudo dentro de uma subpasta.
+2. Arraste **todo o conteúdo** da pasta `orcamento-app` — `index.html`, `manifest.json`,
+   `sw.js`, `icon-192.png` e `icon-512.png` — **direto para a raiz do repositório**
+   (sem pastas, todos os ficheiros soltos ao mesmo nível).
 3. Escreva uma mensagem como "primeira versão" e clique em **Commit changes**.
+
+> Se já tinha enviado uma versão anterior com uma pasta `icons/`, apague-a primeiro
+> (clique na pasta → menu "..." → Delete directory) para não ficar com ficheiros
+> antigos a mais.
 
 ## Passo 4 — Ativar o GitHub Pages
 1. No repositório, vá a **Settings** (aba no topo).
