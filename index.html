@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Livro de Orçamento</title>
+<meta name="theme-color" content="#12212B">
+<meta name="description" content="Controle o seu orçamento mensal em Kwanzas.">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orçamento">
+
+<style>
+  :root{
+    --ink:#12212B;
+    --ink-light:#1B2E3A;
+    --ink-lighter:#24404F;
+    --paper:#EDEDE3;
+    --paper-dim:#B9BFC0;
+    --brass:#D4A94C;
+    --brass-dim:#a9863b;
+    --green:#4C9A6E;
+    --amber:#D98F3F;
+    --red:#C2564A;
+    --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--sans);
+    min-height:100vh;
+    padding-bottom:90px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .app{
+    max-width:900px;
+    margin:0 auto;
+    padding:0 0 24px;
+  }
+
+  /* ---- Header / Capa do livro ---- */
+  header.capa{
+    background:linear-gradient(180deg, var(--ink) 0%, var(--ink-light) 100%);
+    padding:22px 18px 18px;
+    border-bottom:1px solid var(--ink-lighter);
+    position:sticky;
+    top:0;
+    z-index:20;
+  }
+  .titulo-livro{
+    font-family:var(--serif);
+    font-size:22px;
+    letter-spacing:0.3px;
+    margin:0 0 2px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .titulo-livro .selo{
+    width:28px;height:28px;border-radius:50%;
+    background:var(--brass);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-weight:bold;font-size:13px;color:var(--ink);
+    flex:0 0 auto;
+  }
+  .subtitulo{
+    font-size:12px;
+    color:var(--paper-dim);
+    margin:0 0 16px;
+    font-family:var(--sans);
+  }
+
+  /* Campo Salário + Mês - HORIZONTAL */
+  .linha-capa{
+    display:flex;
+    gap:12px;
+    align-items:stretch;
+  }
+  .campo-capa{
+    flex:1;
+    background:var(--ink-lighter);
+    border:1px solid #33505f;
+    border-radius:10px;
+    padding:10px 12px;
+    min-width:0;
+  }
+  .campo-capa label{
+    display:block;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--brass);
+    margin-bottom:4px;
+    font-weight:600;
+  }
+  .campo-capa input{
+    width:100%;
+    background:transparent;
+    border:none;
+    color:var(--paper);
+    font-family:var(--serif);
+    font-size:18px;
+    font-variant-numeric:tabular-nums;
+    outline:none;
+    padding:0;
+  }
+  .campo-capa input::-webkit-calendar-picker-indicator{
+    filter:invert(0.8);
+    cursor:pointer;
+  }
+  .campo-capa input::placeholder{color:var(--paper-dim);}
+
+  /* Resumo (saldo) */
+  .resumo{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+    overflow-x:auto;
+    padding-bottom:2px;
+  }
+  .resumo-item{
+    flex:1 0 auto;
+    min-width:108px;
+    background:var(--ink-light);
+    border:1px solid var(--ink-lighter);
+    border-radius:10px;
+    padding:9px 11px;
+  }
+  .resumo-item .rot{
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--paper-dim);
+    margin-bottom:3px;
+  }
+  .resumo-item .val{
+    font-family:var(--serif);
+    font-size:15px;
+    font-variant-numeric:tabular-nums;
+  }
+  .val.pos{color:var(--green);}
+  .val.neg{color:var(--red);}
+  .val.neutro{color:var(--brass);}
+
+  /* ---- Corpo: lista de lançamentos ---- */
+  .secao-titulo{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 18px 8px;
+  }
+  .secao-titulo h2{
+    font-family:var(--serif);
+    font-size:16px;
+    margin:0;
+    font-weight:normal;
+    letter-spacing:0.3px;
+    color:var(--paper);
+  }
+  .secao-titulo span{
+    font-size:11px;
+    color:var(--paper-dim);
+    font-family:var(--mono);
+  }
+
+  /* Tabela horizontal com scroll */
+  .tabela-wrap{
+    margin:0 18px;
+    border:1px solid var(--ink-lighter);
+    border-radius:12px;
+    overflow:hidden;
+    background:var(--ink-light);
+  }
+  .tabela-scroll{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  table.ledger{
+    border-collapse:collapse;
+    width:100%;
+    min-width:720px;
+  }
+  table.ledger thead th{
+    text-align:left;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--brass);
+    padding:10px 12px;
+    border-bottom:1px solid var(--ink-lighter);
+    white-space:nowrap;
+    position:sticky;
+    top:0;
+    background:var(--ink-light);
+  }
+  table.ledger tbody td{
+    padding:11px 12px;
+    font-size:13px;
+    border-bottom:1px solid #1c313d;
+    white-space:nowrap;
+    vertical-align:middle;
+  }
+  table.ledger tbody tr:last-child td{border-bottom:none;}
+  table.ledger tbody tr:active{background:var(--ink-lighter);}
+  .col-cat{font-weight:600;}
+  .col-desc{color:var(--paper-dim);font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;}
+  .col-num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;}
+  .col-pct{font-family:var(--mono);text-align:right;}
+
+  .selo-status{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 10px 4px 8px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .selo-status .ponto{width:7px;height:7px;border-radius:50%;flex:0 0 auto;}
+  .status-ok{background:rgba(76,154,110,0.18);color:var(--green);}
+  .status-ok .ponto{background:var(--green);}
+  .status-atencao{background:rgba(217,143,63,0.18);color:var(--amber);}
+  .status-atencao .ponto{background:var(--amber);}
+  .status-excedido{background:rgba(194,86,74,0.18);color:var(--red);}
+  .status-excedido .ponto{background:var(--red);}
+  .status-vazio{background:rgba(185,191,192,0.12);color:var(--paper-dim);}
+  .status-vazio .ponto{background:var(--paper-dim);}
+
+  .btn-linha{
+    background:none;border:none;color:var(--paper-dim);
+    font-size:16px;cursor:pointer;padding:4px 8px;
+  }
+
+  .vazio-estado{
+    padding:34px 20px;
+    text-align:center;
+    color:var(--paper-dim);
+    font-size:13px;
+  }
+  .vazio-estado .serif{font-family:var(--serif);font-size:16px;color:var(--paper);display:block;margin-bottom:6px;}
+
+  .dica-scroll{
+    text-align:center;
+    font-size:10px;
+    color:var(--paper-dim);
+    margin:6px 18px 0;
+    letter-spacing:0.3px;
+  }
+
+  /* ---- Botão flutuante ---- */
+  .fab{
+    position:fixed;
+    right:20px;
+    bottom:24px;
+    width:58px;height:58px;
+    border-radius:50%;
+    background:var(--brass);
+    color:var(--ink);
+    border:none;
+    font-size:28px;
+    font-weight:400;
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+    cursor:pointer;
+    z-index:30;
+    display:flex;align-items:center;justify-content:center;
+    line-height:0;
+  }
+  .fab:active{background:var(--brass-dim);}
+
+  /* ---- Folha de lançamento (formulário vertical) ---- */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,0.55);
+    z-index:40;
+    display:none;
+  }
+  .overlay.aberto{display:block;}
+  .folha{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    background:var(--ink-light);
+    border-top:1px solid var(--ink-lighter);
+    border-radius:18px 18px 0 0;
+    z-index:41;
+    max-height:88vh;
+    overflow-y:auto;
+    padding:6px 20px 26px;
+    transform:translateY(100%);
+    transition:transform 0.28s ease;
+  }
+  .folha.aberta{transform:translateY(0);}
+  .folha-alca{
+    width:38px;height:4px;background:var(--paper-dim);
+    border-radius:3px;margin:10px auto 14px;opacity:0.5;
+  }
+  .folha h3{
+    font-family:var(--serif);
+    font-weight:normal;
+    font-size:18px;
+    margin:0 0 16px;
+    color:var(--paper);
+  }
+
+  /* Campos do formulário - SEMPRE VERTICAL, um por baixo do outro */
+  .campo{
+    display:flex;
+    flex-direction:column;
+    margin-bottom:14px;
+  }
+  .campo label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--brass);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .campo label .opc{
+    text-transform:none;
+    color:var(--paper-dim);
+    font-weight:400;
+    letter-spacing:0;
+  }
+  .campo input, .campo select{
+    background:var(--ink);
+    border:1px solid #33505f;
+    border-radius:9px;
+    color:var(--paper);
+    font-size:15px;
+    padding:11px 12px;
+    font-family:var(--sans);
+    outline:none;
+    width:100%;
+  }
+  .campo input:focus, .campo select:focus{border-color:var(--brass);}
+  .campo input[list]{font-family:var(--sans);}
+
+  .campo-calc{
+    background:var(--ink);
+    border:1px dashed #33505f;
+    border-radius:9px;
+    padding:10px 12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .campo-calc .rot{font-size:12px;color:var(--paper-dim);}
+  .campo-calc .val{font-family:var(--mono);font-size:14px;}
+
+  .linha-2{display:flex;gap:10px;}
+  .linha-2 .campo{flex:1;}
+
+  .acoes-folha{
+    display:flex;
+    gap:10px;
+    margin-top:8px;
+  }
+  .btn{
+    flex:1;
+    padding:13px;
+    border-radius:10px;
+    border:none;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:var(--sans);
+  }
+  .btn-primario{background:var(--brass);color:var(--ink);}
+  .btn-primario:active{background:var(--brass-dim);}
+  .btn-secundario{background:transparent;color:var(--paper-dim);border:1px solid var(--ink-lighter);}
+  .btn-perigo{background:transparent;color:var(--red);border:1px solid rgba(194,86,74,0.4);}
+
+  /* ---- Instalar app ---- */
+  .instalar-bar{
+    margin:16px 18px 0;
+    background:var(--ink-light);
+    border:1px solid var(--brass-dim);
+    border-radius:12px;
+    padding:12px 14px;
+    display:none;
+    align-items:center;
+    gap:10px;
+    justify-content:space-between;
+  }
+  .instalar-bar.mostrar{display:flex;}
+  .instalar-bar .txt{font-size:12.5px;color:var(--paper);}
+  .instalar-bar .txt b{color:var(--brass);display:block;font-family:var(--serif);font-size:14px;margin-bottom:2px;}
+  .instalar-bar button{
+    background:var(--brass);color:var(--ink);border:none;
+    padding:8px 14px;border-radius:8px;font-weight:600;font-size:12.5px;
+    white-space:nowrap;cursor:pointer;
+  }
+
+  ::-webkit-scrollbar{height:6px;width:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--ink-lighter);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="capa">
+    <h1 class="titulo-livro"><span class="selo">Kz</span> Livro de Orçamento</h1>
+    <p class="subtitulo">Registe o salário e os lançamentos de cada mês</p>
+
+    <div class="linha-capa">
+      <div class="campo-capa">
+        <label for="mes">Mês</label>
+        <input type="month" id="mes">
+      </div>
+      <div class="campo-capa">
+        <label for="salario">Salário (Kz)</label>
+        <input type="number" id="salario" inputmode="decimal" placeholder="0,00">
+      </div>
+    </div>
+
+    <div class="resumo" id="resumo"></div>
+  </header>
+
+  <div class="instalar-bar" id="barraInstalar">
+    <div class="txt"><b>Instalar no telemóvel</b>Use como uma aplicação, com acesso rápido no ecrã inicial.</div>
+    <button id="btnInstalar">Instalar</button>
+  </div>
+
+  <div class="secao-titulo">
+    <h2>Lançamentos do mês</h2>
+    <span id="contagem">0 categorias</span>
+  </div>
+
+  <div class="tabela-wrap">
+    <div class="tabela-scroll">
+      <table class="ledger" id="tabela">
+        <thead>
+          <tr>
+            <th>Categoria</th>
+            <th>Descrição</th>
+            <th style="text-align:right">Orçado (Kz)</th>
+            <th style="text-align:right">Gastos (Kz)</th>
+            <th style="text-align:right">% Orçado</th>
+            <th style="text-align:right">% Receita</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="corpoTabela"></tbody>
+      </table>
+    </div>
+    <div class="vazio-estado" id="estadoVazio">
+      <span class="serif">Ainda sem lançamentos</span>
+      Toque no botão + para adicionar a primeira categoria deste mês.
+    </div>
+  </div>
+  <p class="dica-scroll" id="dicaScroll">◄ deslize a tabela para o lado ►</p>
+</div>
+
+<button class="fab" id="btnAdd" aria-label="Adicionar lançamento">+</button>
+
+<div class="overlay" id="overlay"></div>
+<div class="folha" id="folha">
+  <div class="folha-alca"></div>
+  <h3 id="folhaTitulo">Novo lançamento</h3>
+
+  <div class="campo">
+    <label for="fCategoria">Categoria</label>
+    <input list="listaCategorias" id="fCategoria" placeholder="Ex.: Alimentação">
+    <datalist id="listaCategorias">
+      <option value="Alimentação">
+      <option value="Transporte">
+      <option value="Habitação / Renda">
+      <option value="Água e Luz">
+      <option value="Saúde">
+      <option value="Educação">
+      <option value="Comunicação (internet/telemóvel)">
+      <option value="Lazer">
+      <option value="Poupança">
+      <option value="Outros">
+    </datalist>
+  </div>
+
+  <div class="campo">
+    <label>Descrição <span class="opc">(opcional)</span></label>
+    <input type="text" id="fDescricao" placeholder="Ex.: Compras do mês na loja X">
+  </div>
+
+  <div class="linha-2">
+    <div class="campo">
+      <label for="fOrcado">Orçado (Kz)</label>
+      <input type="number" id="fOrcado" inputmode="decimal" placeholder="0,00">
+    </div>
+    <div class="campo">
+      <label for="fGasto">Gastos (Kz)</label>
+      <input type="number" id="fGasto" inputmode="decimal" placeholder="0,00">
+    </div>
+  </div>
+
+  <div class="campo">
+    <label>% do Orçado</label>
+    <div class="campo-calc"><span class="rot">gasto face ao orçado</span><span class="val" id="calcPctOrcado">0%</span></div>
+  </div>
+
+  <div class="campo">
+    <label>% da Receita</label>
+    <div class="campo-calc"><span class="rot">gasto face ao salário</span><span class="val" id="calcPctReceita">0%</span></div>
+  </div>
+
+  <div class="campo">
+    <label>Status</label>
+    <div id="calcStatus"></div>
+  </div>
+
+  <div class="acoes-folha">
+    <button class="btn btn-perigo" id="btnExcluir" style="display:none">Excluir</button>
+    <button class="btn btn-secundario" id="btnCancelar">Cancelar</button>
+    <button class="btn btn-primario" id="btnGuardar">Guardar</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CHAVE = "orcamento_dados_v1";
+  var dados = {};
+  var mesAtual = "";
+  var idEmEdicao = null;
+
+  function hoje(){
+    var d = new Date();
+    var m = (d.getMonth()+1).toString().padStart(2,'0');
+    return d.getFullYear()+"-"+m;
+  }
+
+  function carregar(){
+    try{
+      var raw = localStorage.getItem(CHAVE);
+      dados = raw ? JSON.parse(raw) : {};
+    }catch(e){ dados = {}; }
+  }
+  function guardarDados(){
+    try{ localStorage.setItem(CHAVE, JSON.stringify(dados)); }catch(e){}
+  }
+  function mesDados(m){
+    if(!dados[m]) dados[m] = { salario:0, lancamentos:[] };
+    return dados[m];
+  }
+
+  function formatoKz(n){
+    n = Number(n)||0;
+    return n.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function formatoPct(n){
+    if(!isFinite(n)) n = 0;
+    return n.toFixed(1).replace('.', ',') + "%";
+  }
+
+  function calcularStatus(orcado, gasto){
+    orcado = Number(orcado)||0;
+    gasto = Number(gasto)||0;
+    if(orcado===0 && gasto===0) return {texto:"Sem dados", classe:"status-vazio"};
+    var pct = orcado>0 ? (gasto/orcado*100) : (gasto>0?9999:0);
+    if(pct > 100) return {texto:"Ultrapassado", classe:"status-excedido"};
+    if(pct >= 80) return {texto:"Atenção", classe:"status-atencao"};
+    return {texto:"Dentro do orçado", classe:"status-ok"};
+  }
+
+  function selo(status){
+    return '<span class="selo-status '+status.classe+'"><span class="ponto"></span>'+status.texto+'</span>';
+  }
+
+  function renderResumo(){
+    var md = mesDados(mesAtual);
+    var totalOrcado = 0, totalGasto = 0;
+    md.lancamentos.forEach(function(l){
+      totalOrcado += Number(l.orcado)||0;
+      totalGasto += Number(l.gasto)||0;
+    });
+    var saldo = (Number(md.salario)||0) - totalGasto;
+    var pctReceitaUsada = md.salario>0 ? (totalGasto/md.salario*100) : 0;
+
+    var el = document.getElementById('resumo');
+    el.innerHTML =
+      '<div class="resumo-item"><div class="rot">Total orçado</div><div class="val neutro">'+formatoKz(totalOrcado)+' Kz</div></div>'+
+      '<div class="resumo-item"><div class="rot">Total gasto</div><div class="val neutro">'+formatoKz(totalGasto)+' Kz</div></div>'+
+      '<div class="resumo-item"><div class="rot">Saldo do mês</div><div class="val '+(saldo>=0?'pos':'neg')+'">'+formatoKz(saldo)+' Kz</div></div>'+
+      '<div class="resumo-item"><div class="rot">% da receita usada</div><div class="val neutro">'+formatoPct(pctReceitaUsada)+'</div></div>';
+  }
+
+  function renderTabela(){
+    var md = mesDados(mesAtual);
+    var corpo = document.getElementById('corpoTabela');
+    var vazio = document.getElementById('estadoVazio');
+    var wrap = document.querySelector('.tabela-wrap');
+    var dica = document.getElementById('dicaScroll');
+    document.getElementById('contagem').textContent = md.lancamentos.length + (md.lancamentos.length===1?" categoria":" categorias");
+
+    if(md.lancamentos.length===0){
+      corpo.innerHTML = "";
+      vazio.style.display = "block";
+      wrap.querySelector('.tabela-scroll').style.display="none";
+      dica.style.display = "none";
+      return;
+    }
+    vazio.style.display = "none";
+    wrap.querySelector('.tabela-scroll').style.display="block";
+    dica.style.display = "block";
+
+    corpo.innerHTML = md.lancamentos.map(function(l){
+      var orcado = Number(l.orcado)||0;
+      var gasto = Number(l.gasto)||0;
+      var pctOrcado = orcado>0 ? (gasto/orcado*100) : (gasto>0?9999:0);
+      var pctReceita = (Number(md.salario)||0)>0 ? (gasto/md.salario*100) : 0;
+      var st = calcularStatus(orcado, gasto);
+      return '<tr data-id="'+l.id+'">'+
+        '<td class="col-cat">'+escapeHtml(l.categoria||"—")+'</td>'+
+        '<td class="col-desc">'+escapeHtml(l.descricao||"—")+'</td>'+
+        '<td class="col-num">'+formatoKz(orcado)+'</td>'+
+        '<td class="col-num">'+formatoKz(gasto)+'</td>'+
+        '<td class="col-pct">'+formatoPct(pctOrcado)+'</td>'+
+        '<td class="col-pct">'+formatoPct(pctReceita)+'</td>'+
+        '<td>'+selo(st)+'</td>'+
+        '<td><button class="btn-linha" data-editar="'+l.id+'">✎</button></td>'+
+        '</tr>';
+    }).join("");
+
+    Array.prototype.forEach.call(corpo.querySelectorAll('[data-editar]'), function(btn){
+      btn.addEventListener('click', function(){
+        abrirFolha(btn.getAttribute('data-editar'));
+      });
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function renderTudo(){
+    renderResumo();
+    renderTabela();
+    guardarDados();
+  }
+
+  /* ---- Formulário (folha) ---- */
+  var overlay = document.getElementById('overlay');
+  var folha = document.getElementById('folha');
+
+  function abrirFolha(id){
+    idEmEdicao = id || null;
+    var md = mesDados(mesAtual);
+    var item = id ? md.lancamentos.find(function(l){return l.id===id;}) : null;
+
+    document.getElementById('folhaTitulo').textContent = item ? "Editar lançamento" : "Novo lançamento";
+    document.getElementById('fCategoria').value = item ? item.categoria : "";
+    document.getElementById('fDescricao').value = item ? (item.descricao||"") : "";
+    document.getElementById('fOrcado').value = item ? item.orcado : "";
+    document.getElementById('fGasto').value = item ? item.gasto : "";
+    document.getElementById('btnExcluir').style.display = item ? "block" : "none";
+
+    atualizarCalculoFolha();
+    overlay.classList.add('aberto');
+    folha.classList.add('aberta');
+    setTimeout(function(){ document.getElementById('fCategoria').focus(); }, 200);
+  }
+  function fecharFolha(){
+    overlay.classList.remove('aberto');
+    folha.classList.remove('aberta');
+    idEmEdicao = null;
+  }
+
+  function atualizarCalculoFolha(){
+    var orcado = Number(document.getElementById('fOrcado').value)||0;
+    var gasto = Number(document.getElementById('fGasto').value)||0;
+    var md = mesDados(mesAtual);
+    var salario = Number(md.salario)||0;
+    var pctOrcado = orcado>0 ? (gasto/orcado*100) : (gasto>0?9999:0);
+    var pctReceita = salario>0 ? (gasto/salario*100) : 0;
+    document.getElementById('calcPctOrcado').textContent = formatoPct(pctOrcado);
+    document.getElementById('calcPctReceita').textContent = formatoPct(pctReceita);
+    var st = calcularStatus(orcado, gasto);
+    document.getElementById('calcStatus').innerHTML = selo(st);
+  }
+
+  document.getElementById('fOrcado').addEventListener('input', atualizarCalculoFolha);
+  document.getElementById('fGasto').addEventListener('input', atualizarCalculoFolha);
+  document.getElementById('btnAdd').addEventListener('click', function(){ abrirFolha(null); });
+  document.getElementById('btnCancelar').addEventListener('click', fecharFolha);
+  overlay.addEventListener('click', fecharFolha);
+
+  document.getElementById('btnGuardar').addEventListener('click', function(){
+    var categoria = document.getElementById('fCategoria').value.trim();
+    if(!categoria){
+      document.getElementById('fCategoria').focus();
+      return;
+    }
+    var descricao = document.getElementById('fDescricao').value.trim();
+    var orcado = Number(document.getElementById('fOrcado').value)||0;
+    var gasto = Number(document.getElementById('fGasto').value)||0;
+
+    var md = mesDados(mesAtual);
+    if(idEmEdicao){
+      var item = md.lancamentos.find(function(l){return l.id===idEmEdicao;});
+      if(item){
+        item.categoria = categoria; item.descricao = descricao;
+        item.orcado = orcado; item.gasto = gasto;
+      }
+    } else {
+      md.lancamentos.push({
+        id: 'l'+Date.now()+Math.floor(Math.random()*1000),
+        categoria: categoria, descricao: descricao, orcado: orcado, gasto: gasto
+      });
+    }
+    fecharFolha();
+    renderTudo();
+  });
+
+  document.getElementById('btnExcluir').addEventListener('click', function(){
+    if(!idEmEdicao) return;
+    var md = mesDados(mesAtual);
+    md.lancamentos = md.lancamentos.filter(function(l){return l.id!==idEmEdicao;});
+    fecharFolha();
+    renderTudo();
+  });
+
+  /* ---- Mês / Salário ---- */
+  document.getElementById('mes').addEventListener('change', function(e){
+    mesAtual = e.target.value || hoje();
+    document.getElementById('salario').value = mesDados(mesAtual).salario || "";
+    renderTudo();
+  });
+  document.getElementById('salario').addEventListener('input', function(e){
+    mesDados(mesAtual).salario = Number(e.target.value)||0;
+    renderTudo();
+  });
+
+  /* ---- Inicialização ---- */
+  carregar();
+  mesAtual = hoje();
+  document.getElementById('mes').value = mesAtual;
+  document.getElementById('salario').value = mesDados(mesAtual).salario || "";
+  renderTudo();
+
+  /* ---- Instalar no telemóvel (PWA) ---- */
+  var eventoInstalacao = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    eventoInstalacao = e;
+    document.getElementById('barraInstalar').classList.add('mostrar');
+  });
+  document.getElementById('btnInstalar').addEventListener('click', function(){
+    if(!eventoInstalacao) return;
+    eventoInstalacao.prompt();
+    eventoInstalacao.userChoice.finally(function(){
+      document.getElementById('barraInstalar').classList.remove('mostrar');
+      eventoInstalacao = null;
+    });
+  });
+  window.addEventListener('appinstalled', function(){
+    document.getElementById('barraInstalar').classList.remove('mostrar');
+  });
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>

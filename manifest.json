@@ -1,0 +1,26 @@
+{
+  "name": "Livro de Orçamento",
+  "short_name": "Orçamento",
+  "description": "Controle o salário, categorias, orçado e gastos de cada mês em Kwanzas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12212B",
+  "theme_color": "#12212B",
+  "lang": "pt-AO",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
