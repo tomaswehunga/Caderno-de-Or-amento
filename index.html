@@ -470,19 +470,27 @@
 
   <div class="campo">
     <label for="fCategoria">Categoria</label>
-    <input list="listaCategorias" id="fCategoria" placeholder="Ex.: Alimentação">
-    <datalist id="listaCategorias">
-      <option value="Alimentação">
-      <option value="Transporte">
-      <option value="Habitação / Renda">
-      <option value="Água e Luz">
-      <option value="Saúde">
-      <option value="Educação">
-      <option value="Comunicação (internet/telemóvel)">
-      <option value="Lazer">
-      <option value="Poupança">
-      <option value="Outros">
-    </datalist>
+    <select id="fCategoria">
+      <option value="Moradia">Moradia</option>
+      <option value="Alimentação">Alimentação</option>
+      <option value="Transportes">Transportes</option>
+      <option value="Utilidades">Utilidades</option>
+      <option value="Comunicação">Comunicação</option>
+      <option value="Saúde">Saúde</option>
+      <option value="Educação">Educação</option>
+      <option value="Vestuário">Vestuário</option>
+      <option value="Poupança/Invest">Poupança/Invest</option>
+      <option value="Dízimo">Dízimo</option>
+      <option value="Ajuda familiar">Ajuda familiar</option>
+      <option value="Lazer">Lazer</option>
+      <option value="Outros">Outros</option>
+      <option value="__outra__">Outra categoria (escrever)</option>
+    </select>
+  </div>
+
+  <div class="campo" id="campoCategoriaCustom" style="display:none">
+    <label for="fCategoriaCustom">Nome da categoria</label>
+    <input type="text" id="fCategoriaCustom" placeholder="Escreva a categoria">
   </div>
 
   <div class="campo">
@@ -653,14 +661,74 @@
   var overlay = document.getElementById('overlay');
   var folha = document.getElementById('folha');
 
+  var DESCRICOES_SUGERIDAS = {
+    "Moradia": "Renda/prestação",
+    "Alimentação": "Supermercado/Feira",
+    "Transportes": "Combustível/Táxi/Autocarro",
+    "Utilidades": "Água/Luz/Gás/Internet",
+    "Comunicação": "Telefone/Dados/Dstv",
+    "Saúde": "Consultas/Medicamentos",
+    "Educação": "Escola/Cursos/Livros",
+    "Vestuário": "Roupas/Calçados",
+    "Poupança/Invest": "Reserva/Investimento",
+    "Dízimo": "",
+    "Ajuda familiar": "Apoio familiar",
+    "Lazer": "Passeios/Entretenimento",
+    "Outros": "Outras despesas"
+  };
+  var PERCENTAGEM_SUGERIDA = {
+    "Poupança/Invest": 10,
+    "Dízimo": 10
+  };
+
+  var selectCategoria = document.getElementById('fCategoria');
+  var campoCategoriaCustom = document.getElementById('campoCategoriaCustom');
+  var inputCategoriaCustom = document.getElementById('fCategoriaCustom');
+
+  selectCategoria.addEventListener('change', function(){
+    var valor = selectCategoria.value;
+    campoCategoriaCustom.style.display = (valor === '__outra__') ? 'flex' : 'none';
+    if(valor === '__outra__'){
+      inputCategoriaCustom.value = "";
+      document.getElementById('fDescricao').value = "";
+      inputCategoriaCustom.focus();
+    } else {
+      document.getElementById('fDescricao').value = DESCRICOES_SUGERIDAS[valor] || "";
+    }
+    if(PERCENTAGEM_SUGERIDA[valor]){
+      var md = mesDados(mesAtual);
+      var salario = Number(md.salario)||0;
+      var sugerido = salario * (PERCENTAGEM_SUGERIDA[valor]/100);
+      document.getElementById('fOrcado').value = sugerido ? sugerido.toFixed(2) : "";
+    }
+    atualizarCalculoFolha();
+  });
+
   function abrirFolha(id){
     idEmEdicao = id || null;
     var md = mesDados(mesAtual);
     var item = id ? md.lancamentos.find(function(l){return l.id===id;}) : null;
 
     document.getElementById('folhaTitulo').textContent = item ? "Editar lançamento" : "Novo lançamento";
-    document.getElementById('fCategoria').value = item ? item.categoria : "";
-    document.getElementById('fDescricao').value = item ? (item.descricao||"") : "";
+
+    if(item){
+      var opcoesConhecidas = Object.keys(DESCRICOES_SUGERIDAS);
+      if(opcoesConhecidas.indexOf(item.categoria) > -1){
+        selectCategoria.value = item.categoria;
+        campoCategoriaCustom.style.display = 'none';
+        inputCategoriaCustom.value = "";
+      } else {
+        selectCategoria.value = '__outra__';
+        campoCategoriaCustom.style.display = 'flex';
+        inputCategoriaCustom.value = item.categoria;
+      }
+    } else {
+      selectCategoria.value = "Moradia";
+      campoCategoriaCustom.style.display = 'none';
+      inputCategoriaCustom.value = "";
+    }
+
+    document.getElementById('fDescricao').value = item ? (item.descricao||"") : (DESCRICOES_SUGERIDAS[selectCategoria.value] || "");
     document.getElementById('fOrcado').value = item ? item.orcado : "";
     document.getElementById('fGasto').value = item ? item.gasto : "";
     document.getElementById('btnExcluir').style.display = item ? "block" : "none";
@@ -668,7 +736,6 @@
     atualizarCalculoFolha();
     overlay.classList.add('aberto');
     folha.classList.add('aberta');
-    setTimeout(function(){ document.getElementById('fCategoria').focus(); }, 200);
   }
   function fecharFolha(){
     overlay.classList.remove('aberto');
@@ -696,9 +763,11 @@
   overlay.addEventListener('click', fecharFolha);
 
   document.getElementById('btnGuardar').addEventListener('click', function(){
-    var categoria = document.getElementById('fCategoria').value.trim();
+    var categoria = (selectCategoria.value === '__outra__')
+      ? inputCategoriaCustom.value.trim()
+      : selectCategoria.value;
     if(!categoria){
-      document.getElementById('fCategoria').focus();
+      inputCategoriaCustom.focus();
       return;
     }
     var descricao = document.getElementById('fDescricao').value.trim();
